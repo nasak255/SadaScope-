@@ -66,6 +66,7 @@ export function ResultsView() {
   if (!entry || !analysis) {
     return (
       <div className="view">
+        <h1 className="sr-only">النتائج — لا يوجد تحليل بعد</h1>
         <div className="empty card" style={{ marginTop: 40 }}>
           <ScanSearch size={44} />
           <b>لا توجد نتائج بعد</b>

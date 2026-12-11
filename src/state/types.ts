@@ -99,7 +99,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   fontSize: 'normal',
   reduceMotion: false,
   ai: {
-    provider: 'pollinations',
+    // الافتراضي: معطّل — لا شبكة إطلاقاً حتى يختار المستخدم صراحةً
+    provider: 'off',
     pollinationsModel: 'openai',
     pollinationsKey: '',
     localModel: 'onnx-community/Qwen2.5-0.5B-Instruct',
