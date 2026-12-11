@@ -17,6 +17,8 @@
 
 </div>
 
+<img src="docs/screenshots/homepage.png" alt="الواجهة الرئيسية لـ SadaScope — منصة استشراف المحتوى قبل النشر" width="100%" />
+
 ---
 
 ## وصف المستودع (انسخه إلى GitHub → About)
