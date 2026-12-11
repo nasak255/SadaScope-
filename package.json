@@ -1,0 +1,62 @@
+{
+  "name": "sadascope",
+  "private": true,
+  "version": "1.0.0",
+  "description": "SadaScope — منصة مفتوحة المصدر لتوقع أداء المحتوى وتحليل المشاعر وتوصيات النشر، تعمل بالكامل داخل المتصفح بخصوصية كاملة.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "verify": "npm run typecheck && npm run test && npm run build"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
+    "@huggingface/transformers": "^4.3.2",
+    "lucide-react": "^1.90.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^31.2.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nasak255/SadaScope-.git"
+  },
+  "homepage": "https://github.com/nasak255/SadaScope-",
+  "bugs": {
+    "url": "https://github.com/nasak255/SadaScope-/issues"
+  },
+  "keywords": [
+    "react",
+    "vite",
+    "typescript",
+    "local-first",
+    "privacy",
+    "social-media",
+    "analytics",
+    "arabic",
+    "transformersjs",
+    "onnx",
+    "content-prediction",
+    "sentiment-analysis"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  }
+}
