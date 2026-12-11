@@ -209,31 +209,51 @@ export function estimateSyllables(word: string): number {
 /** لهجة تقريبية للعربية — مزايا إضافية للتوصيات. */
 export type Dialect = 'gulf' | 'egyptian' | 'levantine' | 'maghrebi' | 'msa' | 'mixed' | 'unknown';
 
-const DIALECT_MARKERS: Record<Exclude<Dialect, 'mixed' | 'unknown' | 'msa'>, string[]> = {
-  gulf: ['وش', 'شلون', 'وايد', 'زين', 'الحين', 'ترا', 'ترى', 'ابغى', 'ابي', 'أبي', 'صج', 'خير إن شاء', 'يعطيك', 'يبه', 'ياخي', 'ماكو', 'عساك'],
-  egyptian: ['ازاي', 'إزاي', 'ايه', 'إيه', 'ده', 'دي', 'عشان', 'بتاع', 'كده', 'حاجة', 'مش', 'خالص', 'أوي', 'يعني', 'بقى', 'لسه', 'شوية'],
-  levantine: ['شو', 'هيك', 'منيح', 'كتير', 'هلق', 'هلّأ', 'بدي', 'عم', 'لسات', 'عنجد', 'شوي', 'كيفك', 'مرحبا', 'يا هلا'],
-  maghrebi: ['واش', 'بزاف', 'شي', 'ديال', 'هاد', 'كاين', 'مزيان', 'باش', 'غير', 'دابا', 'كيفاش'],
+/**
+ * علامات اللهجة: الوزن 2 = حصرية تقريباً، 1 = مشتركة بين أكثر من لهجة.
+ * إعطاء المشترك وزناً أخف يمنع التعادلات الكاذبة (مثل «وش» الخليجية/الشامية).
+ */
+const DIALECT_MARKERS: Record<Exclude<Dialect, 'mixed' | 'unknown' | 'msa'>, Array<[string, number]>> = {
+  gulf: [
+    ['وش', 1], ['شلون', 2], ['وايد', 2], ['زين', 1], ['الحين', 2], ['ترا', 2], ['ترى', 2], ['ابغى', 2],
+    ['ابي', 1], ['أبي', 1], ['صج', 2], ['يعطيك', 1], ['يبه', 2], ['ياخي', 2], ['ماكو', 2], ['عساك', 2], ['هلا', 1], ['شخبار', 2],
+  ],
+  egyptian: [
+    ['ازاي', 2], ['إزاي', 2], ['ايه', 1], ['إيه', 1], ['ده', 1], ['دي', 1], ['عشان', 1], ['بتاع', 2], ['كده', 2],
+    ['حاجة', 1], ['مش', 1], ['خالص', 1], ['أوي', 2], ['يعني', 1], ['بقى', 1], ['لسه', 2], ['شوية', 1], ['جماعة', 1], ['بجد', 2],
+  ],
+  levantine: [
+    ['شو', 1], ['هيك', 2], ['منيح', 2], ['كتير', 2], ['هلق', 2], ['هلّأ', 2], ['بدي', 2], ['عم', 1], ['لسات', 1],
+    ['عنجد', 2], ['شوي', 1], ['كيفك', 1], ['مرحبا', 1], ['يا هلا', 1], ['زلمة', 2], ['شب', 1], ['هالحكي', 2],
+  ],
+  maghrebi: [
+    ['واش', 2], ['بزاف', 2], ['ديال', 2], ['هاد', 2], ['كاين', 2], ['مزيان', 2], ['باش', 2], ['دابا', 2], ['كيفاش', 2], ['خويا', 2], ['زوينة', 2],
+  ],
 };
 
 export function detectDialect(text: string): Dialect {
   const norm = normalizeArabic(text);
   if (!ARABIC_LETTER.test(norm)) return 'unknown';
   const tokens = new Set(tokenize(text).map(normalizeArabic));
-  const hits: Array<[Exclude<Dialect, 'mixed' | 'unknown' | 'msa'>, number]> = [];
-  for (const [dialect, markers] of Object.entries(DIALECT_MARKERS) as Array<[keyof typeof DIALECT_MARKERS, string[]]>) {
-    const count = markers.filter((m) => {
-      const n = normalizeArabic(m);
-      // كلمات قصيرة: مطابقة كاملة فقط لتفادي «دي» داخل «موجودة»
-      return n.includes(' ') ? norm.includes(n) : tokens.has(n);
-    }).length;
-    hits.push([dialect, count]);
+  const hits: Array<[Exclude<Dialect, 'mixed' | 'unknown' | 'msa'>, number, number]> = [];
+  for (const [dialect, markers] of Object.entries(DIALECT_MARKERS) as Array<[keyof typeof DIALECT_MARKERS, Array<[string, number]>]>) {
+    let total = 0;
+    let distinct = 0;
+    let strong = 0;
+    for (const [marker, weight] of markers) {
+      const n = normalizeArabic(marker);
+      // مطابقة كاملة للكلمة القصيرة، واحتواء للعبارات
+      const found = n.includes(' ') ? norm.includes(n) : tokens.has(n);
+      if (found) { total += weight; distinct += 1; if (weight >= 2) strong += 1; }
+    }
+    hits.push([dialect, total, distinct + strong * 0.5]);
   }
-  hits.sort((a, b) => b[1] - a[1]);
+  hits.sort((a, b) => b[1] - a[1] || b[2] - a[2]);
   const top = hits[0];
   const second = hits[1];
   if (!top || top[1] === 0) return 'msa';
-  if (second && second[1] >= top[1] && top[1] > 0) return 'mixed';
+  // «مختلطة» فقط عند تقارب حقيقي بين لهجتين مختلفتين ووجود إشارات كافية
+  if (second && top[1] > 0 && second[1] === top[1] && top[2] === second[2] && top[1] >= 3) return 'mixed';
   return top[0];
 }
 

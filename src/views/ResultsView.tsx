@@ -380,7 +380,7 @@ export function ResultsView() {
           <div className="split">
             <div className="card">
               <div className="card-title"><BrainCircuit size={16} /> تفصيل المشاعر — 10 أبعاد</div>
-              <EmotionBars emotions={sentiment.emotions} />
+              <EmotionBars emotions={sentiment.emotions} hideZero />
               <div className="insight-box" style={{ marginTop: 14 }}>
                 <Sparkles size={15} />
                 <span>{sentiment.summary}</span>

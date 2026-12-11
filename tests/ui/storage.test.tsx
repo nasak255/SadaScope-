@@ -64,3 +64,18 @@ describe('طبقة التخزين المحلية', () => {
     expect(u.keys.length).toBeGreaterThan(0);
   });
 });
+
+// اختبارات وحدة إضافية: أمان الاستيراد بدون مفاتيح
+import { exportBackup as _exportBackup } from '../../src/state/storage';
+describe('أمان النسخ الاحتياطي', () => {
+  beforeEach(() => localStorage.clear());
+  it('لا يسرّب مفتاحاً عند التصدير بعد الحفظ', () => {
+    saveSettings({ ...DEFAULT_SETTINGS, ai: { ...DEFAULT_SETTINGS.ai, pollinationsKey: 'sk_live_super_secret', consent: true } });
+    const dump = JSON.stringify(_exportBackup());
+    expect(dump).not.toMatch(/sk_live_super_secret/);
+  });
+  it('يتجاهل استيراداً يحمل مفتاحاً', () => {
+    importBackup({ history: [], settings: { theme: 'light', ai: { provider: 'pollinations', pollinationsKey: 'sk_evil' } } });
+    expect(loadSettings().ai.pollinationsKey).toBe('');
+  });
+});

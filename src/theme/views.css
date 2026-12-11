@@ -574,7 +574,7 @@
 }
 .chart-axis text {
   fill: var(--text-mute);
-  font-size: 9.5px;
+  font-size: 10.5px;
   font-family: var(--font-mono);
   direction: ltr;
 }
