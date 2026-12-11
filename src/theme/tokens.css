@@ -1,0 +1,144 @@
+/* ================================================================
+   SadaScope Design Tokens
+   هوية بصرية: "عدسة استشراف" — ليل داكن + أخضر زمردي + كهرماني للتنبيه
+   ================================================================ */
+
+:root {
+  color-scheme: dark;
+
+  /* الخلفيات */
+  --bg: #080d16;
+  --bg-elevated: #0d1522;
+  --bg-panel: #101a2b;
+  --bg-panel-2: #142034;
+  --bg-input: #0b1322;
+  --bg-hover: #18263d;
+
+  /* الحدود */
+  --line: #1d2b42;
+  --line-strong: #2a3d5c;
+  --line-focus: #34d399;
+
+  /* النصوص */
+  --text: #e8eef8;
+  --text-dim: #a7b5c9;
+  --text-mute: #6b7e97;
+  --text-inverse: #06110c;
+
+  /* العلامة */
+  --brand: #10b981;
+  --brand-strong: #059669;
+  --brand-soft: rgba(16, 185, 129, 0.12);
+  --brand-glow: rgba(16, 185, 129, 0.35);
+  --accent: #f59e0b;
+  --accent-soft: rgba(245, 158, 11, 0.13);
+  --accent-strong: #d97706;
+  --cyan: #22d3ee;
+  --violet: #a78bfa;
+  --pink: #f472b6;
+
+  /* الدلالات */
+  --pos: #34d399;
+  --pos-soft: rgba(52, 211, 153, 0.13);
+  --neg: #f87171;
+  --neg-soft: rgba(248, 113, 113, 0.12);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.12);
+  --info: #60a5fa;
+  --info-soft: rgba(96, 165, 250, 0.12);
+  --neutral: #94a3b8;
+
+  /* المنصات */
+  --p-tiktok: #25f4ee;
+  --p-instagram: #e1306c;
+  --p-youtube: #ff3d3d;
+  --p-x: #d7e3f4;
+  --p-facebook: #4f8ef7;
+  --p-linkedin: #3b9df0;
+  --p-threads: #cbd5e1;
+  --p-snapchat: #fffc00;
+  --p-pinterest: #ef4444;
+
+  /* الظلال والزوايا */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 24px 60px -20px rgba(0, 0, 0, 0.75);
+  --shadow-glow: 0 0 0 1px var(--brand-glow), 0 12px 40px -12px var(--brand-glow);
+  --radius-xs: 6px;
+  --radius-sm: 9px;
+  --radius: 13px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* الحركة */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fast: 120ms var(--ease);
+  --base: 220ms var(--ease);
+  --slow: 480ms var(--ease);
+
+  /* الخطوط */
+  --font-sans: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'SFMono-Regular', Menlo, monospace;
+
+  /* المسافات */
+  --gap-1: 4px;
+  --gap-2: 8px;
+  --gap-3: 12px;
+  --gap-4: 16px;
+  --gap-5: 20px;
+  --gap-6: 24px;
+  --gap-8: 32px;
+  --gap-10: 40px;
+  --gap-12: 48px;
+  --gap-16: 64px;
+  --container: 1320px;
+}
+
+/* سمة فاتحة اختيارية (لتسهيل الطباعة والقراءة نهاراً) */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f6fa;
+  --bg-elevated: #ffffff;
+  --bg-panel: #ffffff;
+  --bg-panel-2: #f1f5fb;
+  --bg-input: #f7f9fc;
+  --bg-hover: #eaf1fb;
+  --line: #dde5f0;
+  --line-strong: #c5d2e3;
+  --text: #101a2b;
+  --text-dim: #3c4d64;
+  --text-mute: #68788d;
+  --text-inverse: #ffffff;
+  --brand: #059669;
+  --brand-strong: #047857;
+  --brand-soft: rgba(5, 150, 105, 0.1);
+  --brand-glow: rgba(5, 150, 105, 0.22);
+  --accent: #b45309;
+  --accent-soft: rgba(180, 83, 9, 0.1);
+  --pos: #059669;
+  --pos-soft: rgba(5, 150, 105, 0.1);
+  --neg: #dc2626;
+  --neg-soft: rgba(220, 38, 38, 0.09);
+  --warn: #b45309;
+  --warn-soft: rgba(180, 83, 9, 0.1);
+  --info: #2563eb;
+  --info-soft: rgba(37, 99, 235, 0.09);
+  --shadow-md: 0 10px 30px -14px rgba(16, 26, 43, 0.18);
+  --shadow-lg: 0 24px 60px -24px rgba(16, 26, 43, 0.24);
+  --p-tiktok: #0a9d99;
+  --p-x: #1d2b42;
+  --p-threads: #334155;
+  --p-snapchat: #b59b00;
+}
+
+/* أحجام الخط */
+html[data-fontsize='large'] {
+  font-size: 17.5px;
+}
+html[data-fontsize='xlarge'] {
+  font-size: 19px;
+}
+html[data-fontsize='normal'] {
+  font-size: 16px;
+}
