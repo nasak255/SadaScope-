@@ -171,7 +171,7 @@ export function ScoreRing({
       <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', lineHeight: 1.1 }}>
         <span style={{ fontFamily: 'var(--font-mono)', fontSize: size * 0.26, fontWeight: 600, direction: 'ltr' }} className="num">{clamped}</span>
         {label && <span style={{ fontSize: size * 0.08, color: 'var(--text-mute)', marginTop: 2 }}>{label}</span>}
-        {sublabel && <span style={{ fontSize: size * 0.07, color: tint, fontWeight: 600 }}>{sublabel}</span>}
+        {sublabel && <span style={{ fontSize: Math.max(10, size * 0.07), color: tint, fontWeight: 600 }}>{sublabel}</span>}
       </div>
     </div>
   );

@@ -65,18 +65,68 @@ function videoFps(file: File): Promise<number | undefined> {
   });
 }
 
+/** أبعاد صورة عبر عنصر <img> — بديل خفيف عند فشل تحليل البكسل */
+function imageDimensions(file: File | Blob): Promise<{ width?: number; height?: number }> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      resolve({ width: img.naturalWidth || undefined, height: img.naturalHeight || undefined });
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('decode-failed'));
+    };
+    img.src = url;
+    window.setTimeout(() => {
+      URL.revokeObjectURL(url);
+      reject(new Error('decode-timeout'));
+    }, 6000);
+  });
+}
+
+/** أبعاد ومدة فيديو عبر عنصر <video> — عند غياب تحليل الإطارات */
+function videoDimensions(file: File | Blob): Promise<{ width?: number; height?: number; duration?: number }> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const v = document.createElement('video');
+    v.preload = 'metadata';
+    v.muted = true;
+    v.onloadedmetadata = () => {
+      resolve({ width: v.videoWidth || undefined, height: v.videoHeight || undefined, duration: v.duration && Number.isFinite(v.duration) ? v.duration : undefined });
+      URL.revokeObjectURL(url);
+    };
+    v.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('decode-failed'));
+    };
+    v.src = url;
+    window.setTimeout(() => {
+      URL.revokeObjectURL(url);
+      reject(new Error('decode-timeout'));
+    }, 8000);
+  });
+}
+
 export async function extractMedia(file: File): Promise<MediaExtractResult> {
   const { kind, warning } = validateFile(file);
   const warnings: string[] = warning ? [warning] : [];
   if (kind === 'image') {
-    let sampled;
+    // التدهور التدريجي: إن فشل فك ترميز البكسل نُكمل بالميتاداتا فقط بدل رفض الملف
+    let sampled: Awaited<ReturnType<typeof sampleImageFile>> | null = null;
     try {
       sampled = await sampleImageFile(file);
     } catch {
-      throw new MediaValidationError('تعذر فك ترميز الصورة. جرّب تحويلها إلى JPG.');
+      warnings.push('تعذر تحليل بكسلات الصورة في هذا المتصفح — سنعتمد على النص فقط في التوقع البصري.');
     }
-    const frames = computeFrameFeatures(sampled);
+    const frames = sampled ? computeFrameFeatures(sampled) : undefined;
     const thumbnail = await fileToThumbnail(file, 640);
+    if (!thumbnail) warnings.push('تعذر إنشاء صورة مصغرة — قد يقل تأثير التحليل البصري.');
+    const dims = await imageDimensions(file).catch(() => null);
+    if (!sampled && !thumbnail && !dims) {
+      throw new MediaValidationError('الملف لا يبدو صورة صالحة. تأكد أنه غير تالف وجرّب JPG أو PNG.');
+    }
     return {
       warnings,
       meta: {
@@ -84,28 +134,34 @@ export async function extractMedia(file: File): Promise<MediaExtractResult> {
         fileName: file.name,
         mimetype: file.type || 'image/jpeg',
         sizeBytes: file.size,
-        width: sampled.sourceWidth,
-        height: sampled.sourceHeight,
+        width: sampled?.sourceWidth ?? dims?.width,
+        height: sampled?.sourceHeight ?? dims?.height,
         thumbnail,
         frames,
       },
     };
   }
 
-  // فيديو
-  let sampled;
+  // فيديو — التدهور التدريجي نفسه: لا نرفض الفيديو إن فشل استخراج الإطارات
+  let sampled: Awaited<ReturnType<typeof sampleVideoFile>> | null = null;
   try {
     sampled = await sampleVideoFile(file);
   } catch {
+    warnings.push('تعذر استخراج إطارات الفيديو — سنعتمد على النص وبيانات الملف في التوقع.');
+  }
+  if (sampled && !sampled.frames.length) {
+    warnings.push('لم نتمكن من قراءة إطارات الفيديو؛ التوقع البصري سيكون محدوداً.');
+    sampled = null;
+  }
+  const frames = sampled ? computeFrameFeatures(sampled) : undefined;
+  const dims = await videoDimensions(file).catch(() => null);
+  if (!sampled && !frames && !dims) {
     throw new MediaValidationError('تعذر فك ترميز الفيديو. تأكد من صيغة MP4/WebM أو أن الملف غير تالف.');
   }
-  if (!sampled.frames.length) {
-    throw new MediaValidationError('لم نتمكن من قراءة إطارات الفيديو. جرّب ملفاً آخر أو صيغة MP4.');
-  }
-  const frames = computeFrameFeatures(sampled);
   const thumbnail = await captureVideoPoster(file, 0.4);
   const fps = await videoFps(file);
-  if (sampled.duration && sampled.duration > 600) warnings.push('المدة تتجاوز 10 دقائق — التوقعات أقل دقة للأفلام الطويلة.');
+  const totalDuration = sampled?.duration ?? dims?.duration;
+  if (totalDuration && totalDuration > 600) warnings.push('المدة تتجاوز 10 دقائق — التوقعات أقل دقة للأفلام الطويلة.');
   if (!thumbnail) warnings.push('تعذر إنشاء صورة مصغرة للفيديو، وقد يقلل ذلك من دقة التوقع البصري.');
   return {
     warnings,
@@ -114,9 +170,9 @@ export async function extractMedia(file: File): Promise<MediaExtractResult> {
       fileName: file.name,
       mimetype: file.type || 'video/mp4',
       sizeBytes: file.size,
-      width: sampled.sourceWidth,
-      height: sampled.sourceHeight,
-      duration: sampled.duration,
+      width: sampled?.sourceWidth ?? dims?.width,
+      height: sampled?.sourceHeight ?? dims?.height,
+      duration: totalDuration,
       fps,
       thumbnail,
       frames,

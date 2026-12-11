@@ -81,6 +81,7 @@ export function MediaUploader({
           ref={inputRef}
           type="file"
           accept="image/*,video/*"
+          aria-label="اختيار صورة أو فيديو من الجهاز"
           style={{ display: 'none' }}
           onChange={(e) => { void handleFile(e.target.files?.[0]); e.target.value = ''; }}
         />

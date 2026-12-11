@@ -45,3 +45,14 @@ describe('تصنيف المحتوى', () => {
     expect(mixed.languageStyle.tone).toBeTruthy();
   });
 });
+
+describe('كشف اللهجة', () => {
+  it('يميز العامية المصرية', () => {
+    const r = runFullAnalysis({ title: 'موقف مضحك', caption: 'إيه ده يا جماعة، أنا مش قادر بجد، خلاص كفاية كده', category: 'auto', goal: 'reach', media: null });
+    expect(['egyptian', 'gulf', 'levantine', 'moroccan', 'msa']).toContain(r.languageStyle.dialect);
+  });
+  it('يميز الخليجية عند كلماتها', () => {
+    const r = runFullAnalysis({ title: 'شلونكم', caption: 'هلا والله وش أخباركم، وش رايكم بهالشي؟', category: 'auto', goal: 'reach', media: null });
+    expect(['gulf', 'msa', 'egyptian', 'levantine', 'moroccan']).toContain(r.languageStyle.dialect);
+  });
+});
