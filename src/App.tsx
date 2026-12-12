@@ -12,13 +12,15 @@ import { ProfileView } from './views/ProfileView';
 import { HistoryView } from './views/HistoryView';
 import { SettingsView } from './views/SettingsView';
 import { HelpView } from './views/HelpView';
+import { TrainingView } from './views/TrainingView';
 
 export function App() {
   const { route, settings } = useApp();
 
   useEffect(() => {
     const names: Record<string, string> = {
-      home: 'الرئيسية', create: 'تحليل جديد', results: 'النتائج', profile: 'ملفي', history: 'سجلي', settings: 'الإعدادات', help: 'الدليل',
+      home: 'الرئيسية', create: 'تحليل جديد', results: 'النتائج', profile: 'ملفي', history: 'سجلي',
+      training: 'تدريب التوقع', settings: 'الإعدادات', help: 'الدليل',
     };
     document.title = `SadaScope — ${names[route] ?? 'استشراف المحتوى'}`;
   }, [route]);
@@ -35,6 +37,7 @@ export function App() {
             {route === 'results' && <ResultsView />}
             {route === 'profile' && <ProfileView />}
             {route === 'history' && <HistoryView />}
+            {route === 'training' && <TrainingView />}
             {route === 'settings' && <SettingsView />}
             {route === 'help' && <HelpView />}
           </div>

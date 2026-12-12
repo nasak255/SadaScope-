@@ -1,4 +1,4 @@
-import { ChevronLeft, CircleHelp, Radar, ScanSearch, Settings2, User, WandSparkles, Wifi, WifiOff, ClockArrowDown } from 'lucide-react';
+import { Brain, ChevronLeft, CircleHelp, Radar, ScanSearch, Settings2, User, WandSparkles, Wifi, WifiOff, ClockArrowDown } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useApp, type Route } from '../state/context';
 import { Brand } from './Logo';
@@ -9,6 +9,7 @@ const NAV: Array<{ id: Route; label: string; icon: typeof Radar }> = [
   { id: 'create', label: 'تحليل جديد', icon: WandSparkles },
   { id: 'results', label: 'النتائج', icon: ScanSearch },
   { id: 'history', label: 'سجلي', icon: ClockArrowDown },
+  { id: 'training', label: 'التدريب', icon: Brain },
   { id: 'profile', label: 'ملفي', icon: User },
   { id: 'help', label: 'الدليل', icon: CircleHelp },
 ];

@@ -57,6 +57,25 @@ export function PlatformForecastCard({ forecast, best }: { forecast: PlatformFor
           {expanded && (
             <div className="col" style={{ gap: 10, animation: 'fadeIn var(--fast) both' }}>
               <GrowthChart total={forecast.reach} confidence={forecast.confidence} peak={platform.categoryAffinity.marketing && platform.categoryAffinity.marketing > 1.1 ? 'mid' : 'early'} color={PLATFORM_COLORS[forecast.platformId]} />
+              <div className="gate-strip" title={forecast.explanationAr}>
+                <span className="gate-strip-head">
+                  <Gauge size={12} /> {forecast.gatePassed ? 'البوابة مُجتازة' : 'البوابة غير مُجتازة'}
+                </span>
+                <div className="gate-strip-bar">
+                  <i style={{ width: `${Math.min(100, (forecast.gateValue / Math.max(0.01, forecast.gateThreshold)) * 100 / 1.6)}%` }} />
+                  <span className="gate-mark" style={{ insetInlineStart: `${(0.5 / 1.6) * 100}%` }} aria-hidden="true" />
+                </div>
+                <span className="tiny num" style={{ color: forecast.gatePassed ? 'var(--pos)' : 'var(--warn)' }}>
+                  {Math.round(forecast.gateValue * 100)}% / عتبة {Math.round(forecast.gateThreshold * 100)}%
+                </span>
+              </div>
+              <div className="signal-row">
+                {forecast.topSignals.map((sig) => (
+                  <span className="signal-pill" key={sig.key} title={`الوزن في هذه المنصة: ${Math.round(sig.weight * 100)}%`}>
+                    <b className="num">{Math.round(sig.value * 100)}</b>{sig.labelAr}
+                  </span>
+                ))}
+              </div>
               <div className="divider-label">أهم العوامل المؤثرة</div>
               <div className="col" style={{ gap: 2 }}>
                 {[...forecast.factors]

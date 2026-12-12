@@ -7,8 +7,8 @@ import { useApp } from '../state/context';
 import { PLATFORM_MAP, type PlatformId } from '../core/platforms';
 import { PlatformIcon } from '../components/PlatformIcon';
 import { categoryLabel } from './HomeView';
-import { calibrateFromHistory, type CalibrationStats } from '../core/confidence';
-import { historyToPastResults } from '../state/analysis';
+import { trainLocalModel, describeLearned, modelStatus } from '../core/learning';
+import { historyToTrainingSamples } from '../state/analysis';
 import { formatNumber, formatPercent } from '../core/util';
 import type { HistoryEntry } from '../state/types';
 import { Modal } from '../components/Modal';
@@ -24,7 +24,9 @@ export function HistoryView() {
     return history;
   }, [history, filter]);
 
-  const calibration: CalibrationStats = useMemo(() => calibrateFromHistory(historyToPastResults(history)), [history]);
+  const learned = useMemo(() => trainLocalModel(historyToTrainingSamples(history)), [history]);
+  const learnedSignals = useMemo(() => describeLearned(learned), [learned]);
+  const status = modelStatus(learned);
 
   const exportAll = () => {
     const blob = new Blob([JSON.stringify({ app: 'SadaScope', exportedAt: new Date().toISOString(), history }, null, 2)], { type: 'application/json' });
@@ -61,23 +63,22 @@ export function HistoryView() {
         </div>
       </div>
 
-      {calibration.samples >= 1 && (
+      {learned.n >= 1 && (
         <div className="grid g3" style={{ marginBottom: 18 }}>
           <div className="card-flat">
-            <span className="tiny muted row" style={{ gap: 5 }}><ChartLine size={12} /> عينات فعلية</span>
-            <b className="num" style={{ fontSize: '1.4rem', display: 'block', marginTop: 3 }}>{calibration.samples}</b>
+            <span className="tiny muted row" style={{ gap: 5 }}><ChartLine size={12} /> عينات تعلّمك</span>
+            <b className="num" style={{ fontSize: '1.4rem', display: 'block', marginTop: 3 }}>{learned.n}</b>
           </div>
           <div className="card-flat">
-            <span className="tiny muted row" style={{ gap: 5 }}><Gauge size={12} /> نسبة الفعلي/المتوقع</span>
-            <b className={`num ${calibration.reachRatio > 0.9 && calibration.reachRatio < 1.6 ? 'text-pos' : 'text-warn'}`} style={{ fontSize: '1.4rem', display: 'block', marginTop: 3 }}>
-              {Math.round(calibration.reachRatio * 100)}%
+            <span className="tiny muted row" style={{ gap: 5 }}><Gauge size={12} /> معامل وصولك</span>
+            <b className={`num ${learned.reachFactor > 0.97 && learned.reachFactor < 1.9 ? 'text-pos' : 'text-warn'}`} style={{ fontSize: '1.4rem', display: 'block', marginTop: 3 }}>
+              ×{learned.reachFactor.toFixed(2)}
             </b>
           </div>
           <div className="card-flat">
-            <span className="tiny muted row" style={{ gap: 5 }}><CircleCheck size={12} /> حالة المعايرة</span>
-            <b style={{ fontSize: '.95rem', display: 'block', marginTop: 7 }}>
-              {calibration.samples >= 3 ? 'توقعاتك معدّلة تلقائياً' : `سجّل ${3 - calibration.samples} نتيجة أخرى للتفعيل`}
-            </b>
+            <span className="tiny muted row" style={{ gap: 5 }}><CircleCheck size={12} /> حالة النموذج</span>
+            <b style={{ fontSize: '.95rem', display: 'block', marginTop: 7 }}>{status.labelAr}</b>
+            <span className="tiny muted">{learnedSignals.length ? learnedSignals[0].detailAr : status.hintAr}</span>
           </div>
         </div>
       )}

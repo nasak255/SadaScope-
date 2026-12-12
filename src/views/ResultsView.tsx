@@ -240,6 +240,15 @@ export function ResultsView() {
           {criticalCount > 0 && <span className="badge badge-neg"><CircleExclamationPoint size={11} /> {criticalCount} حرِج</span>}
           <span className="badge badge-brand"><CircleCheck size={11} /> تحسين متوقع +{estimateLift(prediction)}%</span>
           <span className="badge badge-warn"><CircleCheck size={11} /> أثر التوصيات العالية</span>
+          {prediction.learnedApplied ? (
+            <span className="badge badge-brand" title="التوقع معدّل بمعاملات متعلَّمة من نتائجك المحلية">
+              <BrainCircuit size={11} /> مُعايَر على {prediction.learnedApplied.n} نتيجة لك (×{prediction.learnedApplied.reachFactor.toFixed(2)})
+            </span>
+          ) : (
+            <button className="badge badge-muted" style={{ border: 0, cursor: 'pointer' }} onClick={() => navigate('training')} type="button" title="درّب التوقع على بياناتك">
+              <BrainCircuit size={11} /> درّب التوقع على بياناتك
+            </button>
+          )}
         </div>
       </div>
 
@@ -268,6 +277,31 @@ export function ResultsView() {
                   <GrowthChart total={bestForecast.reach} confidence={bestForecast.confidence} peak="early" color="var(--brand)" />
                 ) : <span className="tiny muted">لا توجد بيانات</span>}
               </div>
+              {prediction.features.levers.length > 0 && (
+                <div className="card lift-card">
+                  <div className="row-between" style={{ marginBottom: 10 }}>
+                    <div className="card-title" style={{ marginBottom: 0 }}><WandSparkles size={16} /> أقوى رافعة عندك الآن</div>
+                    <span className="badge badge-brand" style={{ fontSize: '.66rem' }}>إكمال متوقع {prediction.features.signals.predictedRetentionPct}%</span>
+                  </div>
+                  <div className="col" style={{ gap: 9 }}>
+                    {prediction.features.levers.map((lever, i) => (
+                      <div className="lever-row" key={lever.key}>
+                        <span className="lever-rank num">{i + 1}</span>
+                        <div className="col" style={{ gap: 2, flex: 1, minWidth: 0 }}>
+                          <b style={{ fontSize: '.84rem' }}>{lever.labelAr}</b>
+                          <span className="tiny muted">{lever.hintAr}</span>
+                        </div>
+                        <span className="lever-gain num" title="الزيادة المتوقعة في نسبة إكمال المشاهدة">
+                          +{lever.gainRetentionPts}%
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <span className="tiny muted" style={{ marginTop: 8, display: 'block' }}>
+                    الرافعات محسوبة من منحنى الإكمال لكل مدة: تحريك الهوك أو تقصير الفيديو يرفع البوابة مباشرة في تيك توك ويوتيوب والريلز.
+                  </span>
+                </div>
+              )}
               <div className="grid g3">
                 <MiniCard title="قوة الهوك" icon={Zap} value={prediction.features.hookStrength} />
                 <MiniCard title="الوضوح" icon={Lightbulb} value={prediction.features.clarity} />

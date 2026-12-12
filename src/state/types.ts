@@ -70,6 +70,10 @@ export interface HistoryEntry {
     score: number;
     reach: number;
     confidence: [number, number];
+    /** لقطة ميزات المحتوى وقت التحليل — تُستخدم لتعلّم النموذج لاحقاً */
+    features?: import('../core/learning').TrainingSample['features'];
+    /** نسبة إكمال المشاهدة المتوقعة وقتها (0..1) */
+    retention?: number;
   }>;
   sentimentLabel: string;
   sentimentScore: number;

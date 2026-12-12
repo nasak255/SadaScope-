@@ -1,4 +1,4 @@
-import { CircleHelp, ClockArrowDown, Radar, ScanSearch, User, WandSparkles } from 'lucide-react';
+import { Brain, CircleHelp, ClockArrowDown, Radar, ScanSearch, User, WandSparkles } from 'lucide-react';
 import { useApp, type Route } from '../state/context';
 
 const ITEMS: Array<{ id: Route; label: string; icon: typeof Radar }> = [
@@ -6,6 +6,7 @@ const ITEMS: Array<{ id: Route; label: string; icon: typeof Radar }> = [
   { id: 'create', label: 'تحليل', icon: WandSparkles },
   { id: 'results', label: 'النتائج', icon: ScanSearch },
   { id: 'history', label: 'سجلي', icon: ClockArrowDown },
+  { id: 'training', label: 'التدريب', icon: Brain },
   { id: 'profile', label: 'ملفي', icon: User },
 ];
 

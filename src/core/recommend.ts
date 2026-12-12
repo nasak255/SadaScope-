@@ -8,6 +8,7 @@ import type { PlatformId } from './platforms';
 import { PLATFORM_MAP } from './platforms';
 import type { PredictionResult } from './predictor';
 import type { SentimentResult } from './sentiment';
+import { getAlgorithm } from './algorithms';
 
 export type RecommendationPriority = 'critical' | 'high' | 'medium' | 'low';
 
@@ -99,10 +100,13 @@ export function buildRecommendations(
       'high', '+12% إلى +22% في الوصول البصري', 'visual', 'فحص الوسائط'));
   }
 
-  if (f.durationFit < 0.7) {
+  if (f.durationFit < 0.7 && prediction.mediaType === 'video') {
+    // التوصية أصبحت مبنية على النطاق المثالي لكل منصة، لا على رقم عام واحد
+    const best = [...prediction.platforms].filter((p) => p.feasible).sort((a, b) => b.score - a.score)[0];
+    const ideal = best ? getAlgorithm(best.platformId).idealDurationSec : [21, 45] as [number, number];
     recs.push(rec('duration', 'اضبط مدة الفيديو',
-      'الأداء الأمثل للفيديو القصير بين 15 و34 ثانية. الأطول يحتاج قصة قوية أو يوتيوب طويل.',
-      'high', '+15% في معدل الإكمال', 'visual'));
+      `النطاق الأمثل على ${best ? PLATFORM_MAP[best.platformId].nameAr : 'المنصات القصيرة'} هو ${ideal[0]}–${ideal[1]} ثانية. الأطول يحتاج قصة تحتفظ بالمشاهد.`,
+      'high', '+12% إلى +18% في معدل الإكمال', 'visual'));
   }
 
   if (f.spamRisk > 0.45) {
@@ -132,6 +136,18 @@ export function buildRecommendations(
         'المشاعر السائدة ترقب — أضف "غداً الساعة 8" أو عدّاً تنازلياً لتحويل الترقب لتنبيهات.',
         'medium', '+25% في الفيديوهات المحفوظة', 'audience'));
     }
+  }
+
+  // توصية «البوابة»: أهم إشارة ترتيب في أفضل منصة لم تتجاوز عتبتها → أعلى أثر محتمل
+  const feasibleAll = prediction.platforms.filter((p) => p.feasible);
+  const bestAll = [...feasibleAll].sort((a, b) => b.score - a.score)[0];
+  if (bestAll && !bestAll.gatePassed) {
+    const algo = getAlgorithm(bestAll.platformId);
+    const gateDef = algo.gate;
+    const sigName = gateDef.labelAr;
+    recs.push(rec('gate', `تجاوز ${sigName} — هذا سقفك الحالي`,
+      `قيمة إشارتك ${Math.round(bestAll.gateValue * 100)}% مقابل عتبة ${Math.round(gateDef.threshold * 100)}%. ${gateDef.noteAr} أعلى إشارة عندك: ${bestAll.topSignals[0]?.labelAr ?? ''}.`,
+      'critical', 'قد يضاعف التوزيع عند تجاوز العتبة', 'platform'));
   }
 
   const feasible = prediction.platforms.filter((p) => p.feasible);

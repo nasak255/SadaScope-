@@ -40,7 +40,7 @@ export function CreateView() {
   const [media, setMedia] = useState<MediaMeta | null>(draft?.media ?? null);
   const [aiResult, setAiResult] = useState<AIEnhancement | null>(draft?.ai ?? null);
   const [showErrors, setShowErrors] = useState(false);
-  const { state: analysisState, analyze } = useAnalysis(history);
+  const { state: analysisState, analyze } = useAnalysis(history, profile);
   const copyTimer = useRef<number | null>(null);
   const [copied, setCopied] = useState('');
 
@@ -143,7 +143,29 @@ export function CreateView() {
       thumbnail: media?.thumbnail,
       bestPlatforms: prediction.bestPlatforms,
       topScore: Math.max(...prediction.platforms.map((p) => p.score)),
-      forecastSummary: prediction.platforms.map((p) => ({ platformId: p.platformId as PlatformId, score: p.score, reach: p.reach, confidence: p.confidence })),
+      forecastSummary: prediction.platforms.map((p) => ({
+        platformId: p.platformId as PlatformId,
+        score: p.score,
+        reach: p.reach,
+        confidence: p.confidence,
+        retention: p.predictedRetention,
+        features: {
+          hookStrength: prediction.features.hookStrength,
+          clarity: prediction.features.clarity,
+          emotionalIntensity: prediction.features.emotionalIntensity,
+          ctaStrength: prediction.features.ctaStrength,
+          visualScore: prediction.features.visualScore,
+          durationFit: prediction.features.durationFit,
+          novelty: prediction.features.novelty,
+          hashtagScore: prediction.features.hashtagScore,
+          spamRisk: prediction.features.spamRisk,
+          durationSec: media?.duration,
+          captionChars: caption.length,
+          wordCount: prediction.features.wordCount,
+          hashtagCount: prediction.features.hashtagCount,
+          mediaKind: media?.kind ?? 'none',
+        },
+      })),
       sentimentLabel: sentiment?.label ?? 'neutral',
       sentimentScore: sentiment?.score ?? 0,
       actual: null,

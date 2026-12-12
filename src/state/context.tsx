@@ -8,7 +8,7 @@ import { DEFAULT_PROFILE, DEFAULT_SETTINGS, type AppSettings, type Draft, type H
 import { STORAGE_KEYS, clearAll, loadHistory, loadSettings, safeGet, safeSet } from './storage';
 import type { AISettings } from '../ai/types';
 
-export type Route = 'home' | 'create' | 'results' | 'profile' | 'history' | 'settings' | 'help';
+export type Route = 'home' | 'create' | 'results' | 'profile' | 'history' | 'training' | 'settings' | 'help';
 
 export interface Toast {
   id: number;
