@@ -1,0 +1,35 @@
+# dependencies
+node_modules
+
+# build output
+dist
+dist-ssr
+*.local
+
+# test / coverage artifacts
+coverage
+.vitest
+playwright-report
+test-results
+
+# editors & OS
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
+
+# logs
+*.log
+npm-debug.log*
+
+# local env
+.env
+.env.*
+
+# نماذج ONNX ثقيلة (تُنزَّل وقت التشغيل إلى Cache API)
+public/models/**/onnx
+public/models/**/*.onnx
+
+# ملفات ONNX Runtime WASM — تُنسخ آلياً من node_modules وقت البناء/التطوير
+public/ort

@@ -1,0 +1,15 @@
+/* طباعة تقرير التحليل */
+@media print {
+  .topbar, .footer, .toast-stack, .no-print, .sticky-col { display: none !important; }
+  body { background: #fff !important; color: #111 !important; }
+  .card, .platform-card, .kpi, .rec, .results-hero {
+    box-shadow: none !important;
+    border: 1px solid #ccc !important;
+    background: #fff !important;
+    break-inside: avoid;
+  }
+  .main { padding: 0 !important; }
+  .print-header { display: block !important; margin-bottom: 16px; }
+  a { color: #111 !important; text-decoration: none !important; }
+}
+.print-header { display: none; }
