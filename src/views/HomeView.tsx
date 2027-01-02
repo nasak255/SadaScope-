@@ -74,7 +74,7 @@ export function HomeView() {
               <span>خادم يتلقى ملفاتك</span>
             </div>
             <div className="hero-stat">
-              <b>10</b>
+              <b>9</b>
               <span>منصات تُقيَّم لكل محتوى</span>
             </div>
             <div className="hero-stat">
@@ -124,7 +124,7 @@ export function HomeView() {
           <div className="feature">
             <div className="feature-icon"><TrendingUp size={20} /></div>
             <h3>توقّع النتائج قبل النشر</h3>
-            <p>نطاقات متوقعة للمشاهدات، التفاعل، المشاركات والحفظ على 10 منصات، مع فترة ثقة صريحة ونمو متوقع.</p>
+            <p>نطاقات متوقعة للمشاهدات، التفاعل، المشاركات والحفظ على 9 منصات، مع فترة ثقة صريحة ونمو متوقع.</p>
           </div>
           <div className="feature">
             <div className="feature-icon"><BrainCircuit size={20} /></div>
