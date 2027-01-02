@@ -196,7 +196,7 @@ export function HomeView() {
         <div className="grid g4">
           {topPlatforms.map((platform) => (
             <div key={platform.id} className="card-flat" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-             <div className="platform-icon" style={{ background: platform.gradient, border: 'none' }}>
+              <div className="platform-icon" style={{ background: platform.gradient, border: 'none' }}>
                 <PlatformIcon id={platform.id} size={18} color="#fff" />
               </div>
               <div style={{ minWidth: 0 }}>
@@ -209,20 +209,20 @@ export function HomeView() {
           ))}
         </div>
         <p className="hint" style={{ marginTop: 10 }}>
-          + يوتيوب شورتس، فيسبووك، عثريدً, سناب شات، بنترست — كل منصة تُقيَّم حسب نوع وسائطك وتصنيف مجتواك.
+          + يوتيوب شورتس، فيسبوك، ثريدز، سناب شات، بنترست — كل منصة تُقيَّم حسب نوع وسائطك وتصنيف محتواك.
         </p>
       </section>
 
       {/* ===================== Privacy ===================== */}
       <section className="section">
         <div className="section-head">
-          <h2 className="section-title"><Lock size={18} /> الخصوصية ليصته ميزة إضافية — بل الأساس</h2>
+          <h2 className="section-title"><Lock size={18} /> الخصوصية ليست ميزة إضافية — بل الأساس</h2>
         </div>
         <div className="trust-row">
           <div className="trust-item">
             <Fingerprint size={18} />
             <div>
-              <b>معالجة داخل المتوصفح</b>
+              <b>معالجة داخل المتصفح</b>
               <span>توقّع الأداء وتحليل المشاعر ومنحنيات الانتشار وتُحسب بالكامل في جهازك عبر WebAssembly/JS.</span>
             </div>
           </div>
