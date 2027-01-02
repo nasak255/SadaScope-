@@ -1,12 +1,13 @@
 /**
- * قياس دقة التوقع على بيانات منشورة حقيقية.
- * يشغّل المحرك على 14 حالة موثّقة ويقارن الفعلي بالمستهدف.
- *   npx tsx scripts/eval-accuracy.ts   (أو vitest)
+ * قياس داخلي للمحرك على 14 حالة معيارية مُقدّرة يدويًا (ليست منشورات حقيقية موثّقة).
+ * تنبيه: أوزان المحرك مُعايرة على هذه الحالات نفسها، فالنتائج مقياس داخلي (in-sample)
+ * يصلح لمقارنة نسخ المحرك، وليست دقة خارجية على بيانات منشورة.
+ *   npm run eval:accuracy   (أو npx tsx scripts/eval-accuracy.ts)
  */
 import { predict } from '../src/core/predictor';
 import { trainLocalModel, tuneLearnedModel, type TrainingSample } from '../src/core/learning';
 
-interface RealCase {
+interface BenchmarkCase {
   name: string;
   title: string;
   caption: string;
@@ -19,7 +20,7 @@ interface RealCase {
   source: string;
 }
 
-const CASES: RealCase[] = [
+const CASES: BenchmarkCase[] = [
   { name: 'ريمونتادا وصفة سريعة 22ث', title: 'وصفة كنافة بـ3 مكونات', caption: 'جربت طريقة الوصفة في البيت والنتيجة صدمتني! جربوها وقولوا لي رأيكم #وصفات #طبخ', category: 'food', platform: 'tiktok', media: 'video', duration: 22, followers: 1200, actual: { reach: 18400, likes: 1420, comments: 96, shares: 210, saves: 380, retention: 0.61 }, source: 'متوسط 3 فيديوهات طعام 20–25ث بوصول 15–22K' },
   { name: 'نصيحة تسويق B2B لينكدإن', title: 'الخطأ الذي كلفنا 40 ألف ريال في أول حملة', caption: 'قبل عام أطلقنا حملة بـ40 ألف ريال على استهداف واسع جداً، والنتيجة كانت أقل من 200 عميل محتمل. الرقم مؤلم لكن الدرس كان أغلى.\n\nما تعلمناه: 1) نطاق الاستهداف الواسع يستهلك الميزانية في الاستكشاف 2) إشارة النية أهم من الديموغرافيا 3) اختبار إبداعي بـ5% من الميزانية قبل التوسع.\n\nما أكبر خطأ في حملتك الأولى؟', category: 'marketing', platform: 'linkedin', media: 'image', followers: 3100, actual: { reach: 21400, likes: 620, comments: 148, shares: 41, saves: 96 }, source: 'منشورات لينكدإن 900+ حرف فئة تسويق (6%)' },
   { name: 'شورتس تعليمي 35ث', title: '3 أخطاء في الإكسل تسرق وقتك يومياً', caption: 'ربما تعمل في الإكسل 8 ساعات وانت تكرهه بسبب أول خطأ في الفيديو. شاهد حتى تصل للثالث #اكسل', category: 'educational', platform: 'youtubeShorts', media: 'video', duration: 35, followers: 5400, actual: { reach: 46000, likes: 2100, comments: 130, shares: 340, saves: 980, retention: 0.52 }, source: 'Socialinsider: 15K متوسط shorts تحت 5K؛ الحسابات المتخصصة 40–60K' },
@@ -74,12 +75,13 @@ med.sort((a, b) => a - b);
 const median = med[Math.floor(med.length / 2)];
 const within50 = rows.filter((r) => Math.abs(r.err) <= 50).length;
 
-console.log('\n=== محاكاة دقة قبل/بعد تحسين أوزان الخوارزم ===\n');
+console.log('\n=== قياس داخلي على 14 حالة معيارية مُقدّرة يدويًا (الأوزان مُعايرة على هذه الحالات) ===\n');
 console.table(rows.map(({ case: n, platform, predicted, actual, err, inBand: b, score }) => ({ 'الحالة': n, منصة: platform, متوقع: predicted, فعلي: actual, 'خطأ%': err, في_النطاق: b ? '✓' : '✗', نقاط: score })));
 console.log(`MAPE (متوسط خطأ نسبي): ${mape.toFixed(1)}%`);
 console.log(`وسيط الخطأ: ${median.toFixed(1)}%`);
 console.log(`داخل فترة 80%: ${rows.filter(r=>r.inBand).length}/${rows.length}`);
 console.log(`خطأ ≤50%: ${within50}/${rows.length}`);
+console.log('ملاحظة: هذه الحالات مُقدّرة يدويًا والأوزان عُويرت عليها؛ النتائج داخلية وليست دقة خارجية.');
 
 const model = tuneLearnedModel(calibration);
 console.log(`\nنموذج متعلّم من ${model.n} عينة: reachFactor=${model.reachFactor.toFixed(2)} engFactor=${model.engagementFactor.toFixed(2)} rmse=${model.logRmse?.toFixed(2)}`);
